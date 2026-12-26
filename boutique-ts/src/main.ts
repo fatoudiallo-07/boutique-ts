@@ -1,7 +1,7 @@
 console.log("La boutique démarre");
 import "./style.css";
 import type { Produit } from "./types";
-import { formatPrix } from "./outils";
+import { formatPrix , panierVersTexte , texteVersPanier} from "./outils";
 import { produits } from "./produit";
 import type { LignePanier } from "./types";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles, resumeCommande, quantiteDans , changerQuantite, codeValide} from "./panier";
@@ -108,7 +108,8 @@ function afficherCatalogue(): void {
 }
 
 
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+let panier: LignePanier[] = texteVersPanier(localStorage.getItem(CLE_PANIER), produits);
 
 function creerBouton(texte: string, action: () => void): HTMLButtonElement {
   const bouton = document.createElement("button");
@@ -158,6 +159,7 @@ function afficherPanier(): void {
   compteur.textContent = String(nombreArticles(panier));
     messageVide.hidden = panier.length > 0;
   boutonVider.disabled = panier.length === 0;
+    localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
 }
 
 // Démarrage (toujours en dernier)

@@ -5,6 +5,8 @@ import { formatPrix } from "./outils";
 import { produits } from "./produit";
 import type { LignePanier } from "./types";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans , changerQuantite} from "./panier";
+import type { Tri } from "./types";
+import { trierProduits, estTri } from "./outils";
 
 // Imports
 
@@ -28,6 +30,8 @@ const listePanier = trouver<HTMLUListElement>("#lignes-panier");
 const zoneTotal = trouver<HTMLElement>("#total");
 const messageVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider");
+const choixTri = trouver<HTMLSelectElement>("#tri");
+let tri: Tri = "aucun";
 
 // Créer une carte pour chaque produit
 function creerCarte(produit: Produit): HTMLElement {
@@ -84,7 +88,7 @@ function produitsAffiches(): Produit[] {
 }
 
 function afficherCatalogue(): void {
-  const liste = produitsAffiches();
+    const liste = trierProduits(produitsAffiches(), tri);
 
   if (liste.length === 0) {
     const message = document.createElement("p");
@@ -157,4 +161,10 @@ boutonVider.addEventListener("click", () => {
     afficherPanier();
   }
     afficherCatalogue();
+});
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    tri = choixTri.value;
+    afficherCatalogue();
+  }
 });

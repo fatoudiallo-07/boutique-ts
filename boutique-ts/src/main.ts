@@ -4,7 +4,7 @@ import type { Produit } from "./types";
 import { formatPrix } from "./outils";
 import { produits } from "./produit";
 import type { LignePanier } from "./types";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans , changerQuantite} from "./panier";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles, resumeCommande, quantiteDans , changerQuantite, codeValide} from "./panier";
 import type { Tri } from "./types";
 import { trierProduits, estTri } from "./outils";
 
@@ -32,6 +32,13 @@ const messageVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider");
 const choixTri = trouver<HTMLSelectElement>("#tri");
 let tri: Tri = "aucun";
+const formPromo = trouver<HTMLFormElement>("#form-promo");
+const champCode = trouver<HTMLInputElement>("#code");
+const messageCode = trouver<HTMLParagraphElement>("#message-code");
+const zoneSousTotal = trouver<HTMLSpanElement>("#sous-total");
+const zoneRemise = trouver<HTMLSpanElement>("#remise");
+const zoneLivraison = trouver<HTMLSpanElement>("#livraison");
+let codeApplique = "";
 
 // Créer une carte pour chaque produit
 function creerCarte(produit: Produit): HTMLElement {
@@ -143,7 +150,11 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
+   const resume = resumeCommande(panier, codeApplique);
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent = resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+  zoneTotal.textContent = formatPrix(resume.total);
   compteur.textContent = String(nombreArticles(panier));
     messageVide.hidden = panier.length > 0;
   boutonVider.disabled = panier.length === 0;
@@ -167,4 +178,13 @@ choixTri.addEventListener("change", () => {
     tri = choixTri.value;
     afficherCatalogue();
   }
+});
+
+formPromo.addEventListener("submit", (event) => {
+  event.preventDefault();
+  codeApplique = champCode.value;
+  messageCode.textContent = codeValide(codeApplique)
+    ? "Code TERANGA10 appliqué : 10 % de remise."
+    : "Code inconnu.";
+  afficherPanier();
 });

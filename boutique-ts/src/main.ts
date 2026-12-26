@@ -21,7 +21,7 @@ function trouver<T extends HTMLElement>(selecteur: string): T {
 
 // Les six constantes
 const compteur = trouver<HTMLSpanElement>("#compteur");
-const recherche = trouver<HTMLInputElement>("#recherche");
+const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const catalogue = trouver<HTMLDivElement>("#catalogue");
 const listePanier = trouver<HTMLUListElement>("#lignes-panier");
@@ -59,10 +59,29 @@ function creerCarte(produit: Produit): HTMLElement {
 }
 
 // Afficher le catalogue
-function afficherCatalogue(): void {
-  catalogue.replaceChildren(...produits.map(creerCarte));
+function produitsAffiches(): Produit[] {
+  const texte = champRecherche.value.trim().toLowerCase();
+  const categorie = filtreCategorie.value;
+
+  return produits.filter(
+    (produit) =>
+      (categorie === "toutes" || produit.categorie === categorie) &&
+      produit.nom.toLowerCase().includes(texte)
+  );
 }
 
+function afficherCatalogue(): void {
+  const liste = produitsAffiches();
+
+  if (liste.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "Aucun produit ne correspond à votre recherche.";
+    catalogue.replaceChildren(message);
+    return;
+  }
+
+  catalogue.replaceChildren(...liste.map(creerCarte));
+}
 
 
 let panier: LignePanier[] = [];
@@ -92,3 +111,5 @@ function afficherPanier(): void {
 // Démarrage (toujours en dernier)
 afficherCatalogue();
 afficherPanier();
+champRecherche.addEventListener("input", afficherCatalogue);
+filtreCategorie.addEventListener("change", afficherCatalogue);

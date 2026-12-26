@@ -19,8 +19,8 @@
   align-items: center;
 }
 
-#entete h1 {
-  margin: 0;
+#entete1 {
+ display: flex;
 }
 
 #page {
